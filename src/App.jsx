@@ -58,6 +58,7 @@ export default function App() {
     <>
 
 
+      <p role="note">Workflow preview • Sample requests only. Changes are temporary. Do not enter private information.</p>
       <div className="view-switcher">
 
         <button onClick={() => setView('agent')}>

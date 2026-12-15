@@ -1,3 +1,33 @@
+import {useState} from 'react'
+import {useFleetContext} from '../foundation/react-context'
+function Draft({storageKey}) {
+  const [draft,edit]=useState(()=>{
+    try {
+      const saved=JSON.parse(localStorage.getItem(storageKey))
+      if(typeof saved?.title==='string' && typeof saved.body==='string') return saved
+    } catch { /* preview can still run without storage */ }
+    return {title:'',body:''}
+  })
+  const [notice,status]=useState('')
+  function persist(clear) {
+    try {
+      if(clear) {localStorage.removeItem(storageKey);edit({title:'',body:''})}
+      else localStorage.setItem(storageKey,JSON.stringify(draft))
+      status(clear?'Draft removed.':'Draft saved on this device. Nothing was sent.')
+    } catch {status('Local storage unavailable. Copy your draft before leaving.')}
+  }
+  function field(key) {
+    return {value:draft[key],onChange:e=>{edit({...draft,[key]:e.target.value});status('Unsaved changes')}}
+  }
+  return <details><summary>Practice a request</summary>
+    <p>Sample text only. Anyone using this browser profile can read saved drafts.</p>
+    <label>Request title <input maxLength={160} {...field('title')}/></label>
+    <label>Details <textarea maxLength={4000} {...field('body')}/></label>
+    <button disabled={!draft.title.trim()||!draft.body.trim()} onClick={()=>persist(false)}>Save sample draft</button>
+    <button onClick={()=>persist(true)}>Clear sample draft</button>
+    <p role="status">{notice}</p>
+  </details>
+}
 const requests = [
   {
     id: 'R-557',
@@ -26,6 +56,12 @@ const requests = [
 ]
 
 export default function RequesterPortal({ density, setDensity }) {
+  const fleet=useFleetContext()
+  const storageKey=fleet?.user?.id && fleet.organization?.id &&
+    ['request-preview-v1',fleet.user.id,fleet.organization.id].join('/')
+  const [sort,setSort]=useState('updated')
+  const visible=sort==='status' ? [...requests].sort((a,b)=>a.status.localeCompare(b.status)) : requests
+  const complete=requests.filter(row=>row.status==='Completed').length
   return (
     <main className={`requester-page density-${density}`}>
 
@@ -38,19 +74,20 @@ export default function RequesterPortal({ density, setDensity }) {
         </h1>
 
         <span>
-          Track your requests, communicate with staff and see updates.
+          Preview sample updates. Messaging and submission are unavailable.
         </span>
 
+        {storageKey && <Draft key={storageKey} storageKey={storageKey}/>}
         <div className="requester-controls">
 
           <div className="requester-control">
 
-            <label>
+            <label htmlFor="density">
               Density
             </label>
 
             <select
-              value={density}
+              id="density" value={density}
               onChange={(e) => setDensity(e.target.value)}
             >
               <option value="comfortable">
@@ -71,22 +108,14 @@ export default function RequesterPortal({ density, setDensity }) {
 
           <div className="requester-control">
 
-            <label>
+            <label htmlFor="request-sort">
               Sort
             </label>
 
-            <select defaultValue="updated">
+            <select id="request-sort" value={sort} onChange={event=>setSort(event.target.value)}>
 
               <option value="updated">
                 Recently Updated
-              </option>
-
-              <option value="newest">
-                Newest
-              </option>
-
-              <option value="oldest">
-                Oldest
               </option>
 
               <option value="status">
@@ -107,24 +136,24 @@ export default function RequesterPortal({ density, setDensity }) {
 
         <div>
           <span>Open</span>
-          <strong>2</strong>
+          <strong>{requests.length-complete}</strong>
         </div>
 
         <div>
           <span>Completed</span>
-          <strong>14</strong>
+          <strong>{complete}</strong>
         </div>
 
         <div>
           <span>Waiting</span>
-          <strong>1</strong>
+          <strong>{requests.filter(row=>row.status==='Pending Approval').length}</strong>
         </div>
 
       </section>
 
       <section className="request-list">
 
-        {requests.map((request) => (
+        {visible.map((request) => (
 
           <article
             key={request.id}
@@ -161,14 +190,12 @@ export default function RequesterPortal({ density, setDensity }) {
 
             <div className="request-actions">
 
-              <button>
-                View
-              </button>
-
-              <button>
-                Message
-              </button>
-
+              <details>
+                <summary>View details</summary>
+                <p>{request.id} • {request.status} • {request.updated}</p>
+                <p>{request.body}</p>
+              </details>
+              <button disabled>Messaging unavailable</button>
             </div>
 
           </article>
