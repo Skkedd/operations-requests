@@ -1,3 +1,4 @@
+import {useState} from 'react'
 const requests = [
   {
     id: 'R-557',
@@ -26,6 +27,9 @@ const requests = [
 ]
 
 export default function RequesterPortal({ density, setDensity }) {
+  const [sort,setSort]=useState('updated')
+  const visible=sort==='status' ? [...requests].sort((a,b)=>a.status.localeCompare(b.status)) : requests
+  const complete=requests.filter(row=>row.status==='Completed').length
   return (
     <main className={`requester-page density-${density}`}>
 
@@ -38,19 +42,19 @@ export default function RequesterPortal({ density, setDensity }) {
         </h1>
 
         <span>
-          Track your requests, communicate with staff and see updates.
+          Preview sample updates. Messaging and submission are unavailable.
         </span>
 
         <div className="requester-controls">
 
           <div className="requester-control">
 
-            <label>
+            <label htmlFor="density">
               Density
             </label>
 
             <select
-              value={density}
+              id="density" value={density}
               onChange={(e) => setDensity(e.target.value)}
             >
               <option value="comfortable">
@@ -71,22 +75,14 @@ export default function RequesterPortal({ density, setDensity }) {
 
           <div className="requester-control">
 
-            <label>
+            <label htmlFor="request-sort">
               Sort
             </label>
 
-            <select defaultValue="updated">
+            <select id="request-sort" value={sort} onChange={event=>setSort(event.target.value)}>
 
               <option value="updated">
                 Recently Updated
-              </option>
-
-              <option value="newest">
-                Newest
-              </option>
-
-              <option value="oldest">
-                Oldest
               </option>
 
               <option value="status">
@@ -107,24 +103,24 @@ export default function RequesterPortal({ density, setDensity }) {
 
         <div>
           <span>Open</span>
-          <strong>2</strong>
+          <strong>{requests.length-complete}</strong>
         </div>
 
         <div>
           <span>Completed</span>
-          <strong>14</strong>
+          <strong>{complete}</strong>
         </div>
 
         <div>
           <span>Waiting</span>
-          <strong>1</strong>
+          <strong>{requests.filter(row=>row.status==='Pending Approval').length}</strong>
         </div>
 
       </section>
 
       <section className="request-list">
 
-        {requests.map((request) => (
+        {visible.map((request) => (
 
           <article
             key={request.id}
@@ -161,14 +157,12 @@ export default function RequesterPortal({ density, setDensity }) {
 
             <div className="request-actions">
 
-              <button>
-                View
-              </button>
-
-              <button>
-                Message
-              </button>
-
+              <details>
+                <summary>View details</summary>
+                <p>{request.id} • {request.status} • {request.updated}</p>
+                <p>{request.body}</p>
+              </details>
+              <button disabled>Messaging unavailable</button>
             </div>
 
           </article>

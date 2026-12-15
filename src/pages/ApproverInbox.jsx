@@ -30,29 +30,14 @@ export default function ApproverInbox({ density }) {  return (
         <p>Site Review</p>
         <h1>Approver Inbox</h1>
         <span>
-          Review incoming requests before they become work orders or local tasks.
+          Review sample requests. Routing and approvals are unavailable.
         </span>
       </section>
 
       <section className="approver-summary">
         <div>
           <span>Pending Review</span>
-          <strong>12</strong>
-        </div>
-
-        <div>
-          <span>Routed Today</span>
-          <strong>5</strong>
-        </div>
-
-        <div>
-          <span>Returned</span>
-          <strong>2</strong>
-        </div>
-
-        <div>
-          <span>Local Tasks</span>
-          <strong>4</strong>
+          <strong>{pendingRequests.length}</strong>
         </div>
       </section>
 
@@ -75,9 +60,10 @@ export default function ApproverInbox({ density }) {  return (
             </div>
 
             <div className="approver-actions">
-              <button>Create Work Order</button>
-              <button>Assign Local Task</button>
-              <button>Return</button>
+              <small>Approvals unavailable in preview</small>
+              <button disabled title="Unavailable in this preview">Create Work Order</button>
+              <button disabled title="Unavailable in this preview">Assign Local Task</button>
+              <button disabled title="Unavailable in this preview">Return</button>
             </div>
           </article>
         ))}
